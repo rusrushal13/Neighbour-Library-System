@@ -1,0 +1,156 @@
+syntax = "proto3";
+
+package library;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+// Book message
+message Book {
+    int32 id = 1;
+    string title = 2;
+    string author = 3;
+    string isbn = 4;
+    int32 published_year = 5;
+    int32 total_copies = 6;
+    int32 available_copies = 7;
+    google.protobuf.Timestamp created_at = 8;
+    google.protobuf.Timestamp updated_at = 9;
+}
+
+// Member message
+message Member {
+    int32 id = 1;
+    string name = 2;
+    string email = 3;
+    string phone = 4;
+    string address = 5;
+    google.protobuf.Timestamp membership_date = 6;
+    bool active = 7;
+    google.protobuf.Timestamp created_at = 8;
+    google.protobuf.Timestamp updated_at = 9;
+}
+
+// Borrow record message
+message Borrow {
+    int32 id = 1;
+    int32 book_id = 2;
+    int32 member_id = 3;
+    google.protobuf.Timestamp borrow_date = 4;
+    google.protobuf.Timestamp due_date = 5;
+    google.protobuf.Timestamp return_date = 6;
+    google.protobuf.Timestamp created_at = 7;
+    google.protobuf.Timestamp updated_at = 8;
+}
+
+// Request/Response messages for Books
+message CreateBookRequest {
+    string title = 1;
+    string author = 2;
+    string isbn = 3;
+    int32 published_year = 4;
+    int32 total_copies = 5;
+}
+
+message UpdateBookRequest {
+    int32 id = 1;
+    string title = 2;
+    string author = 3;
+    string isbn = 4;
+    int32 published_year = 5;
+    int32 total_copies = 6;
+}
+
+message GetBookRequest {
+    int32 id = 1;
+}
+
+message ListBooksRequest {
+    int32 page_size = 1;
+    int32 page = 2;
+}
+
+message ListBooksResponse {
+    repeated Book books = 1;
+    int32 total = 2;
+}
+
+// Request/Response messages for Members
+message CreateMemberRequest {
+    string name = 1;
+    string email = 2;
+    string phone = 3;
+    string address = 4;
+}
+
+message UpdateMemberRequest {
+    int32 id = 1;
+    string name = 2;
+    string email = 3;
+    string phone = 4;
+    string address = 5;
+}
+
+message GetMemberRequest {
+    int32 id = 1;
+}
+
+message ListMembersRequest {
+    int32 page_size = 1;
+    int32 page = 2;
+}
+
+message ListMembersResponse {
+    repeated Member members = 1;
+    int32 total = 2;
+}
+
+// Request/Response messages for Borrows
+message BorrowBookRequest {
+    int32 book_id = 1;
+    int32 member_id = 2;
+    google.protobuf.Timestamp due_date = 3;
+}
+
+message ReturnBookRequest {
+    int32 borrow_id = 1;
+}
+
+message GetBorrowRequest {
+    int32 id = 1;
+}
+
+message ListBorrowsRequest {
+    int32 page_size = 1;
+    int32 page = 2;
+    int32 member_id = 3;  // Optional: filter by member
+    bool active_only = 4; // Optional: show only active borrows
+}
+
+message ListBorrowsResponse {
+    repeated Borrow borrows = 1;
+    int32 total = 2;
+}
+
+// Library Service definition
+service LibraryService {
+    // Book operations
+    rpc create_book(CreateBookRequest) returns (Book);
+    rpc update_book(UpdateBookRequest) returns (Book);
+    rpc get_book(GetBookRequest) returns (Book);
+    rpc list_books(ListBooksRequest) returns (ListBooksResponse);
+    rpc delete_book(GetBookRequest) returns (google.protobuf.Empty);
+
+    // Member operations
+    rpc create_member(CreateMemberRequest) returns (Member);
+    rpc update_member(UpdateMemberRequest) returns (Member);
+    rpc get_member(GetMemberRequest) returns (Member);
+    rpc list_members(ListMembersRequest) returns (ListMembersResponse);
+    rpc delete_member(GetMemberRequest) returns (google.protobuf.Empty);
+
+    // Borrow operations
+    rpc borrow_book(BorrowBookRequest) returns (Borrow);
+    rpc return_book(ReturnBookRequest) returns (Borrow);
+    rpc get_borrow(GetBorrowRequest) returns (Borrow);
+    rpc list_borrows(ListBorrowsRequest) returns (ListBorrowsResponse);
+}
